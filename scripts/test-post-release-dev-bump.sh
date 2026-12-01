@@ -36,6 +36,12 @@ check 1 'Unexpected main version' 0.27.35 0.27.34
 check 1 'Unexpected main version' 0.27.35 0.27.35-dev9
 check 1 'Unexpected main version' 0.27.35 broken
 
+# Verify that the workflow uses the tested updater and stages its output file.
+workflow="$script_dir/../.github/workflows/post-release-dev-bump.yml"
+update_command=$(sed -n '/^      - name: Update version file$/,/^      - name: /s/^        run: //p' "$workflow")
+[[ $update_command == "bash scripts/post-release-dev-bump.sh --write-version \"\$NEXT_VERSION\"" ]]
+grep -Fqx '          add-paths: unstructured_inference/__version__.py' "$workflow"
+
 # Exercise main's version-file format, including its coverage comment.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -51,10 +57,14 @@ printf '__version__ = "0.27.35"  # pragma: no cover\n' >unstructured_inference/_
 git add .
 git commit -qm release
 check 0 "$(bump 0.27.35 0.27.36-dev)" 0.27.35
-NEXT_VERSION=0.27.36-dev
-sed "s/^\(__version__ = \"\)[^\"]*\(\"\)/\1$NEXT_VERSION\2/" unstructured_inference/__version__.py >"$tmp/updated"
-[[ $(cat "$tmp/updated") == '__version__ = "0.27.36-dev"  # pragma: no cover' ]]
-echo 'ok - update preserves version-file comment'
+check 1 'Expected a development version' --write-version 0.27.36
+git diff --exit-code
+check 0 '' --write-version 0.27.36-dev
+[[ $(git diff --name-only) == unstructured_inference/__version__.py ]]
+[[ $(cat unstructured_inference/__version__.py) == '__version__ = "0.27.36-dev"  # pragma: no cover' ]]
+check 1 'No final version assignment found' --write-version 0.27.37-dev
+[[ $(cat unstructured_inference/__version__.py) == '__version__ = "0.27.36-dev"  # pragma: no cover' ]]
+echo 'ok - workflow updater changes only the version file and preserves its comment'
 
 # Mock the read-only GitHub query; no network or credentials are needed.
 gh() {

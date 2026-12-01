@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Print an action and versions; this script never changes the checkout.
+# Plan a development bump, verify its release, or write the planned version.
 set -euo pipefail
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # CI checks each script separately; the shared functions are checked on their own.
@@ -43,8 +43,27 @@ verify_release() {
   fi
 }
 
+write_version() (
+  local next=$1 version_file=unstructured_inference/__version__.py updated
+  local -a PARTS
+  if ! parse_version "$next" || [[ $next != "${PARTS[0]}.${PARTS[1]}.${PARTS[2]}-dev" ]]; then
+    echo '::error::Expected a development version with a bare -dev suffix.' >&2
+    return 1
+  fi
+  updated=$(mktemp)
+  trap 'rm -f -- "$updated"' EXIT
+  sed -E "s/^(__version__ = \")[0-9]+\.[0-9]+\.[0-9]+(\")/\1$next\2/" "$version_file" >"$updated"
+  if cmp -s "$version_file" "$updated"; then
+    echo "::error::No final version assignment found in $version_file." >&2
+    return 1
+  fi
+  cat "$updated" >"$version_file"
+)
+
 if [[ ${1:-} == --verify-release ]]; then
   verify_release "$2"
+elif [[ ${1:-} == --write-version ]]; then
+  write_version "$2"
 elif [[ $# == 1 ]]; then
   plan_bump "$1" "$(read_version HEAD)"
 else

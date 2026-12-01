@@ -56,8 +56,7 @@ jobs:
         if: steps.plan.outputs.action == 'bump'
         env:
           NEXT_VERSION: ${{ steps.plan.outputs.next }}
-        run: |
-          sed -i "s/^\(__version__ = \"\)[^\"]*\(\"\)/\1$NEXT_VERSION\2/" unstructured_inference/__version__.py
+        run: bash scripts/post-release-dev-bump.sh --write-version "$NEXT_VERSION"
       - name: Open development bump PR
         if: steps.plan.outputs.action == 'bump'
         id: pr
