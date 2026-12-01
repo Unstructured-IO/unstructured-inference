@@ -10,6 +10,22 @@ permissions:
   contents: read
 
 jobs:
+  check-version:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 2
+      - name: Test release policy
+        run: |
+          bash scripts/test-check-new-release-version.sh
+          bash scripts/test-post-release-dev-bump.sh
+      - name: Check merge-result version
+        env:
+          VERSION_EVENT_NAME: ${{ github.event_name }}
+        run: bash scripts/check-new-release-version.sh
+
   lint:
     runs-on: opensource-linux-8core
     strategy:
@@ -65,18 +81,3 @@ jobs:
       run: |
         CI=true make test
         make check-coverage
-
-  changelog:
-    runs-on: opensource-linux-8core
-    steps:
-    - uses: actions/checkout@v4
-    - if: github.ref != 'refs/heads/main'
-      uses: dorny/paths-filter@v2
-      id: changes
-      with:
-        filters: |
-          src:
-            - 'unstructured_inference/**'
-
-    - if: steps.changes.outputs.src == 'true' && github.ref != 'refs/heads/main'
-      uses: dangoslen/changelog-enforcer@v3
