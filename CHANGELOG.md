@@ -1,3 +1,8 @@
+## Unreleased
+
+### Enhancements
+- Support Python 3.14 for model inference. CI now tests Python 3.11 through 3.14.
+
 ## 1.6.18
 
 ### Enhancements
