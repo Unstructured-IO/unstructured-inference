@@ -1,9 +1,16 @@
+> This changelog is frozen. Release notes now live in
+> [GitHub Releases](https://github.com/Unstructured-IO/unstructured-inference/releases).
+> The history below is preserved. Do not add entries or rename version headings.
+
 ## 1.6.19
 
-### Fixes
-- Continue layout deduplication after disjoint candidates so later nested regions are removed, including class-specific cleanup.
+### Enhancements
+- Support Python 3.14 for model inference. CI now tests Python 3.11 through 3.14.
 
 ## 1.6.18
+
+### Enhancements
+- **Reuse pre-rendered PDF pages**: `DocumentLayout.from_file` and `process_file_with_model` accept `image_paths`, page images already rendered from the PDF, so callers that need the page images for other steps no longer pay for a second render. Pages keep those paths, so later page operations read the caller's images instead of rendering the PDF again.
 
 ### Performance
 - Accelerate table token assignment and text selection while preserving overlap thresholds, tie-breaking, and token order. Bound pairwise temporary arrays and retain scalar handling for unusual rectangles.
