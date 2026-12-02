@@ -44,7 +44,7 @@ test-slow:
 
 ## check:                   runs all linters and checks
 .PHONY: check
-check: check-ruff check-version
+check: check-ruff
 
 ## check-ruff:              runs ruff linter
 .PHONY: check-ruff
@@ -57,26 +57,11 @@ check-ruff:
 check-scripts:
 	scripts/shellcheck.sh
 
-## check-version:           run check to ensure version in CHANGELOG.md matches version in package
-.PHONY: check-version
-check-version:
-    # Fail if syncing version would produce changes
-	scripts/version-sync.sh -c \
-		-s CHANGELOG.md \
-		-f ${PACKAGE_NAME}/__version__.py semver
-
 ## tidy:                    auto-format and fix lint issues
 .PHONY: tidy
 tidy:
 	uv run --locked --no-sync ruff format .
 	uv run --locked --no-sync ruff check --fix-only --show-fixes .
-
-## version-sync:            update __version__.py with most recent version from CHANGELOG.md
-.PHONY: version-sync
-version-sync:
-	scripts/version-sync.sh \
-		-s CHANGELOG.md \
-		-f ${PACKAGE_NAME}/__version__.py semver
 
 ## check-coverage:          check test coverage meets threshold
 .PHONY: check-coverage

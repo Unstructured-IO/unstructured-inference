@@ -1,3 +1,7 @@
+> This changelog is frozen. Release notes now live in
+> [GitHub Releases](https://github.com/Unstructured-IO/unstructured-inference/releases).
+> The history below is preserved. Do not add entries or rename version headings.
+
 ## 1.6.19
 
 ### Enhancements

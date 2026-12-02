@@ -15,6 +15,9 @@ These models are invoked via API as part of the partitioning bricks in the `unst
 
 **Requires Python >=3.11, <3.15.**
 
+See [GitHub Releases](https://github.com/Unstructured-IO/unstructured-inference/releases)
+for release notes and [CONTRIBUTING.md](CONTRIBUTING.md) for the release procedure.
+
 ## Installation
 
 ### Package
