@@ -351,6 +351,22 @@ def test_clean_layoutelements_cases(
 @pytest.mark.parametrize(
     ("coords", "class_ids", "class_to_filter", "expected_coords", "expected_ids"),
     [
+        (
+            # The first text overlaps the table by 25%; only the smaller one is contained.
+            [[0, 0, 10, 10], [8, 0, 16, 10], [0, 0, 2, 2]],
+            [1, 0, 0],
+            1,
+            [[0, 0, 10, 10], [8, 0, 16, 10]],
+            [1, 0],
+        ),
+        (
+            # Three text regions against two tables: normalize each row by its own area.
+            [[0, 0, 10, 10], [20, 0, 28, 8], [1, 1, 3, 3], [21, 1, 22, 2], [30, 0, 33, 3]],
+            [1, 1, 0, 0, 0],
+            1,
+            [[0, 0, 10, 10], [20, 0, 28, 8], [30, 0, 33, 3]],
+            [1, 1, 0],
+        ),
         ([[0, 0, 1, 1], [0, 0, 1, 1]], [0, 1], 1, [[0, 0, 1, 1]], [1]),  # one box
         (
             [[0, 0, 1, 1], [0, 0, 1, 1], [1, 1, 2, 2]],  # one box
