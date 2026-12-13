@@ -580,10 +580,10 @@ def clean_layoutelements_for_class(
         target_coords_to_keep,
     )
     # check from largest to smallest regions to find if it contains any other regions
-    other_areas = elements.areas[sorted_by_area][~target_indices]
+    other_areas = elements.areas[sorted_by_area][~target_indices, None]
     other_is_almost_subregion_of_target = (
         other_to_target_intersection / np.maximum(other_areas, EPSILON_AREA) > subregion_threshold
-    ) & (other_areas.reshape((-1, 1)) <= target_areas[mask].T)
+    ) & (other_areas <= target_areas[mask])
 
     other_mask = ~other_is_almost_subregion_of_target.sum(axis=1).astype(bool)
 
